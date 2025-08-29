@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package search;
+
+import "google/api/annotations.proto";
+
+//option go_package = "github.com/go-kratos/service-layout/api/helloworld/v1;v1";
+option go_package = "github.com/go-kratos/examples/helloworld/search";
+//option java_multiple_files = true;
+//option java_package = "dev.kratos.api.helloworld.v1";
+//option java_outer_classname = "HelloWorldProtoV1";
+
+// The greeting service definition.
+service Search {
+  // Sends a greeting
+  rpc PostSearch (SearchRequest) returns (SearchReply)  {
+    option (google.api.http) = {
+      // 定义一个 POST 接口
+      post:"/v1/search",
+      body: "*",
+    };
+  }
+}
+
+// The request message containing the user's name.
+message SearchRequest {
+  string query = 1;
+  int32 page_number = 2;
+  int32 results_per_page = 3;
+}
+
+// The response message containing the greetings
+message SearchReply {
+  int32 code = 1;
+  string message = 2;
+  string result = 3;
+  repeated string list = 4;
+}

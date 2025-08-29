@@ -5,6 +5,7 @@ import (
 	"log"
 
 	pb "github.com/go-kratos/examples/helloworld/helloworld"
+	ps "github.com/go-kratos/examples/helloworld/search"
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	transgrpc "github.com/go-kratos/kratos/v2/transport/grpc"
@@ -12,8 +13,9 @@ import (
 )
 
 func main() {
-	callHTTP()
-	callGRPC()
+	//callHTTP()
+	//callGRPC()
+	callSearchGRPC()
 }
 
 func callHTTP() {
@@ -69,6 +71,35 @@ func callGRPC() {
 	if err != nil {
 		log.Printf("[grpc] SayHello error: %v\n", err)
 	}
+	if errors.IsBadRequest(err) {
+		log.Printf("[grpc] SayHello error is invalid argument: %v\n", err)
+	}
+}
+
+func callSearchGRPC() {
+	conn, err := transgrpc.DialInsecure(
+		context.Background(),
+		transgrpc.WithEndpoint("127.0.0.1:9000"),
+		transgrpc.WithMiddleware(
+			recovery.Recovery(),
+		),
+	)
+	if err != nil {
+		panic(err)
+	}
+	defer conn.Close()
+	client := ps.NewSearchClient(conn)
+	reply, err := client.PostSearch(context.Background(), &ps.SearchRequest{Query: "kratos"})
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("[grpc] SayHello %+v\n", reply)
+
+	//// returns error
+	//_, err = client.PostSearch(context.Background(), &pb.HelloRequest{Name: "error"})
+	//if err != nil {
+	//	log.Printf("[grpc] SayHello error: %v\n", err)
+	//}
 	if errors.IsBadRequest(err) {
 		log.Printf("[grpc] SayHello error is invalid argument: %v\n", err)
 	}

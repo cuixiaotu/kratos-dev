@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/go-kratos/examples/helloworld/helloworld"
+	"github.com/go-kratos/examples/helloworld/search"
 	"github.com/go-kratos/kratos/v2"
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
@@ -24,6 +25,7 @@ var (
 // server is used to implement helloworld.GreeterServer.
 type server struct {
 	helloworld.UnimplementedGreeterServer
+	search.UnimplementedSearchServer
 }
 
 // SayHello implements helloworld.GreeterServer
@@ -35,6 +37,16 @@ func (s *server) SayHello(ctx context.Context, in *helloworld.HelloRequest) (*he
 		panic("server panic")
 	}
 	return &helloworld.HelloReply{Message: fmt.Sprintf("Hello %+v", in.Name)}, nil
+}
+
+func (s *server) PostSearch(ctx context.Context, in *search.SearchRequest) (*search.SearchReply, error) {
+	if in.Query == "error" {
+		return nil, errors.BadRequest("custom_error", fmt.Sprintf("invalid argument %s", in.Query))
+	}
+	if in.Query == "panic" {
+		panic("server panic")
+	}
+	return &search.SearchReply{Code: 200, Message: fmt.Sprintf("Hello %+v", in.Query), Result: Name}, nil
 }
 
 func main() {
@@ -53,6 +65,8 @@ func main() {
 	)
 	helloworld.RegisterGreeterServer(grpcSrv, s)
 	helloworld.RegisterGreeterHTTPServer(httpSrv, s)
+	search.RegisterSearchServer(grpcSrv, s)
+	search.RegisterSearchHTTPServer(httpSrv, s)
 
 	app := kratos.New(
 		kratos.Name(Name),
